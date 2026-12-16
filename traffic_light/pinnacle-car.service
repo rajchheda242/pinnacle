@@ -1,0 +1,22 @@
+[Unit]
+Description=Pinnacle car: drive from the traffic light
+After=multi-user.target
+Wants=multi-user.target
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+SupplementaryGroups=gpio video
+WorkingDirectory=/home/pi/traffic_light
+# Make sure the motors are off before we start and after we stop, whatever happens.
+ExecStartPre=-/usr/bin/pinctrl set 24,23,27,17 op dl
+ExecStart=/home/pi/traffic_light/venv/bin/python -u car_drive.py --stream
+ExecStopPost=-/usr/bin/pinctrl set 24,23,27,17 op dl
+Restart=always
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=5
+
+[Install]
+WantedBy=multi-user.target
